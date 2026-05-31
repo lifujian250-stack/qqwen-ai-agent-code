@@ -1,0 +1,39 @@
+spring:
+  application:
+    name: ai-manus
+  mvc:
+    async:
+      # SSE 连接超时时间，Agent 任务可能较长，设置 5 分钟
+      request-timeout: 300000
+
+server:
+  port: 8080
+
+agent:
+  llm:
+    # LLM API 地址，支持所有 OpenAI 兼容接口
+    # 通义千问: https://dashscope.aliyuncs.com/compatible-mode/v1
+    # DeepSeek:  https://api.deepseek.com/v1
+    # 本地Ollama: http://localhost:11434/v1
+    base-url: https://dashscope.aliyuncs.com/compatible-mode/v1
+    # API Key，建议通过环境变量注入：export LLM_API_KEY=sk-xxx
+    api-key: ${LLM_API_KEY:sk-xxxxxxxxxxxxxxxx}
+    model: qwen3.6-27b
+    # 温度越低输出越稳定，Agent 决策场景建议 0.1~0.3
+    temperature: 0.3
+    max-tokens: 2000
+    timeout-seconds: 60
+
+  loop:
+    # ReAct 循环最大步数，防止无限循环
+    max-steps: 10
+    # 上下文保留的最大消息条数（超出则截断最早的）
+    max-messages: 20
+
+  memory:
+    # 工作记忆 TTL（小时），超时自动清理防止内存泄漏
+    session-ttl-hours: 2
+    max-summaries-per-user: 10
+logging:
+  level:
+    com.example.aimanus: debug
